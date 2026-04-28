@@ -1,17 +1,22 @@
 import React, { useEffect, useState } from "react";
 
-const actionToPercent = {
-  edit: 15,
-  preview: 30,
-  payment: 50,
-  esign: 70,
-  download_application: 85,
-  completed: 100,
-};
+
 
 const ProgressTracker = () => {
   const [progress, setProgress] = useState(0);
   const [action, setAction] = useState("");
+
+  const steps = [
+  "edit",
+  "preview",
+  "payment",
+  "esign",
+  "download_application",
+  "completed",
+];
+
+const currentIndex = steps.indexOf(action);
+const progressPercent = (currentIndex / (steps.length - 1)) * 100;
 
   useEffect(() => {
     async function fetchProgress() {
@@ -82,7 +87,7 @@ const ProgressTracker = () => {
 
   <div
     className="h-3 rounded-full bg-gradient-to-r from-[#6F4E37] via-[#8B5E3C] to-[#A67B5B] transition-all duration-700 relative"
-    style={{ width: `${progress}%` }}
+    style={{ width: `${progressPercent}%` }}
   >
     {/*gradient + smooth animation */}
 
@@ -106,7 +111,7 @@ const ProgressTracker = () => {
       {/* Current Status */}
 <div className="mt-4 text-white text-sm">
         Current Step: <span className="font-semibold  capitalize">{action}</span>{" "}
-        ({progress}%)
+        ({progressPercent}%)
       </div>
     </div>
   );

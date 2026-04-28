@@ -1,5 +1,6 @@
-import { getPool } from "../config/om-db.js";
 import sql from "mssql/msnodesqlv8.js";
+import { connectDB, getPool } from "../config/db2.js";
+// import sql from "mssql/msnodesqlv8.js";
 import { insertRecord } from "./base.js";
 
 export const getAllPostForOfficeService = async (officeId) => {
@@ -12,9 +13,9 @@ export const getAllPostForOfficeService = async (officeId) => {
                 p.id as postId, 
                 p.postName, 
                 o.officeName  
-            FROM office_post_mapping m
-            INNER JOIN mst_post p ON m.postId = p.id
-            INNER JOIN mst_office o ON m.officeId = o.id  
+            FROM factorySync.dbo.office_post_mapping m
+            INNER JOIN factorySync.dbo.mst_post p ON m.postId = p.id
+            INNER JOIN factorySync.dbo.mst_office o ON m.officeId = o.id  
             WHERE m.officeId = @officeId 
         `);
 
@@ -34,7 +35,7 @@ export const addPostInOfficeService = async(officeId,postId)=> {
         const result = await pool.request()
                                  .input("officeId", sql.Int, officeId)
                                  .input("postId", sql.Int,  postId)
-                                 .query(`INSERT INTO office_post_mapping (officeId ,postId) values
+                                 .query(`INSERT INTO factorySync.dbo.office_post_mapping (officeId ,postId) values
                                     (@officeId, @postId)
                                     `);
             return result;
@@ -58,7 +59,7 @@ export const deletePostFromOfficeService = async (officeId, postId) => {
         .input("officeId", sql.Int, officeId)
         .input("postId", sql.Int, postId)
         .query(`
-            DELETE FROM office_post_mapping
+            DELETE FROM factorySync.dbo.office_post_mapping
             WHERE officeId = @officeId AND postId = @postId
         `);
 };

@@ -4,7 +4,7 @@ import AmendmentFinalForm from "@/components/citizen/amendment/AmendmentFinalFor
 import AmendmentPayment from "@/components/citizen/amendment/AmendmentPayment";
 import AmendmentPreview from "@/components/citizen/amendment/AmendmentPreview";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 
@@ -19,6 +19,62 @@ const Amendments = () => {
   const goToStep = (newStep) => {
     setSearchParams({ step: newStep });
   };
+
+  useEffect(() => {
+  async function syncWithBackend() {
+    try {
+      let res = await fetch("http://localhost:8500/api/ammends/progress", {
+        credentials: "include",
+      });
+
+      if (res.status === 401) {
+        const refreshRes = await fetch(
+          "http://localhost:8500/api/users/refresh",
+          {
+            method: "POST",
+            credentials: "include",
+          }
+        );
+
+        if (!refreshRes.ok) return;
+
+        res = await fetch("http://localhost:8500/api/ammends/progress", {
+          credentials: "include",
+        });
+      }
+
+      const data = await res.json();
+
+      // normalize like you did before
+      const normalize = (action) =>
+        action.toLowerCase().replace(/\s+/g, "_");
+
+      const action = normalize(data.action);
+
+      const actionToStepMap = {
+        edit: 1,
+        preview: 2,
+        payment: 3,
+        esign: 4,
+        download_application: 5,
+        completed: 5,
+      };
+
+      const backendStep = actionToStepMap[action] || 1;
+
+      const urlStep = Number(searchParams.get("step"));
+
+      if (urlStep !== backendStep) {
+        setSearchParams({ step: backendStep });
+      }
+
+    } catch (e) {
+      console.log(e);
+    }
+  }
+
+  syncWithBackend();
+}, []);
 
   const methods = useForm();
 
@@ -136,10 +192,10 @@ const Amendments = () => {
     <FormProvider {...methods}>
       <div className="min-h-screen bg-[#0F172A] text-white p-6">
 
-        {/* 🔥 Centered Container */}
+        {/* Centered Container */}
         <div className="max-w-5xl mx-auto">
 
-          {/* 🔥 Step Progress */}
+          {/*  Step Progress */}
           <div className="mb-10">
             <div className="flex justify-between items-center">
               {steps.map((label, index) => {
@@ -183,9 +239,9 @@ const Amendments = () => {
 
           {/* 🔥 Card Container */}
           <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-xl">
-
-            {step === 1 && (
               <form onSubmit={methods.handleSubmit(onSubmit)}>
+            {step === 1 && (
+                <div>
                 <AmendmentCard setOriginalData={setOriginalData} />
 
                 <div className="flex justify-end mt-6">
@@ -201,8 +257,10 @@ const Amendments = () => {
                     Save & Continue
                   </button>
                 </div>
-              </form>
+              </div>
             )}
+
+            </form>
 
             {step === 2 && <AmendmentPreview goToStep={goToStep} />}
             {step === 3 && <AmendmentPayment goToStep={goToStep} />}

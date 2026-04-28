@@ -1,7 +1,7 @@
 
-// import sql from "mssql/msnodesqlv8.js";
-import { getPool, sql } from "../config/om-db.js";
-
+import sql from "mssql/msnodesqlv8.js";
+import { connectDB, getPool } from "../config/db2.js";
+// import sql from 'mssql'
 /**
  * Generic insert function
  * @param {string} tableName - Table to insert into
@@ -33,6 +33,7 @@ export const insertRecord = async (tableName, fields) => {
         OUTPUT INSERTED.*
         VALUES (${paramNames.join(", ")})
     `;
+    // console.log("query======================",query)
 
     const result = await request.query(query);
     // console.log("======", result)

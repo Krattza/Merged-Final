@@ -1,7 +1,8 @@
 import express from "express";
 import { authenticate } from "../middlewares/authentication.js";
 import { authorize } from "../middlewares/authorize.js";
-import { createRenewal, logRenewalWorkflow } from "../controllers/renewalController.js";
+import { createRenewal, getProgressStatus, logRenewalWorkflow } from "../controllers/renewalController.js";
+
 
 const router = express.Router();
 
@@ -20,6 +21,11 @@ router.post(
   authorize("citizen"),
   logRenewalWorkflow
 );
+
+router.get("/progress",
+  authenticate,
+  authorize("citizen"),
+  getProgressStatus)
 
 
 export default router;

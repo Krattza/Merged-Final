@@ -165,3 +165,30 @@ export async function saveAmendmentVersion(req, res) {
     res.status(500).json({ message: "Server error" });
   }
 }
+
+export async function getProgressStatus (req, res) {
+
+  try {
+  
+          const userId = req.user.id
+          const pool = await getPool();
+  
+          const result = await pool.request().input('user_id', sql.Int, userId).query('SELECT * FROM factorySync.dbo.amendment_status WHERE user_id=@user_id')
+  
+          const userData = result.recordsets[0][0]
+  
+          const application_id = userData.application_id 
+  
+          const user_id = userData.user_id
+  
+          const action = userData.action
+  
+          const status = userData.status
+  
+           return res.status(200).json({application_id:application_id, user: userId, action: action, status: status,  message: 'At get Ammend Progress'})
+  
+      } catch(e) {
+          console.log(e)
+          return res.status(401).send('Internal Server Error')
+      }
+}

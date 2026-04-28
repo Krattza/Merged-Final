@@ -3,6 +3,7 @@ import CitizenNavbar from "../../components/citizen/CitizenNavbar";
 import DashboardSummary from "../../components/citizen/DashboardSummary";
 import CitizenSidebar from "../../components/citizen/CitizenSidebar";
 
+
 const Dashboard = ({ firstName, lastName }) => {
   return (
     <div className="min-h-screen bg-[#0F172A] text-white">

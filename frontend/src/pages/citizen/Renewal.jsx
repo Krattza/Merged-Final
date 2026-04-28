@@ -17,6 +17,61 @@ const Renewal = () => {
     setSearchParams({ step: newStep });
   };
 
+  useEffect(() => {
+  async function syncWithBackend() {
+    try {
+      let res = await fetch("http://localhost:8500/api/renewals/progress", {
+        credentials: "include",
+      });
+
+      if (res.status === 401) {
+        const refreshRes = await fetch(
+          "http://localhost:8500/api/users/refresh",
+          {
+            method: "POST",
+            credentials: "include",
+          }
+        );
+
+        if (!refreshRes.ok) return;
+
+        res = await fetch("http://localhost:8500/api/renewals/progress", {
+          credentials: "include",
+        });
+      }
+
+      const data = await res.json();
+
+      // normalize like you did before
+      const normalize = (action) =>
+        action.toLowerCase().replace(/\s+/g, "_");
+
+      const action = normalize(data.action);
+
+      const actionToStepMap = {
+        edit: 1,
+        payment: 2,
+        esign: 3,
+        download_application: 4,
+        completed: 5,
+      };
+
+      const backendStep = actionToStepMap[action] || 1;
+
+      const urlStep = Number(searchParams.get("step"));
+
+      if (urlStep !== backendStep) {
+        setSearchParams({ step: backendStep });
+      }
+
+    } catch (e) {
+      console.log(e);
+    }
+  }
+
+  syncWithBackend();
+}, []);
+
   async function onSubmit() {
     try {
       const res = await fetch("http://localhost:8500/api/renewals/create", {
